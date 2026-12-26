@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
 	chmodSync,
 	existsSync,
+	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	renameSync,
@@ -9,7 +10,8 @@ import {
 	utimesSync,
 	writeFileSync,
 } from "node:fs";
-import { join, sep } from "node:path";
+import { tmpdir } from "node:os";
+import { delimiter, join, sep } from "node:path";
 import { test } from "node:test";
 import { scratchRepo, withVars } from "./helpers/git-env.mjs";
 import { moduleUrl, startModule } from "./helpers/module-child.mjs";
@@ -345,6 +347,39 @@ process.stdout.write(String(first !== s.corpus.head()) + "\\n");
 	assert.deepEqual(repo.contents(), before);
 	assert.equal(result.code, 0, result.stderr);
 	assert.equal(result.stdout, "true\n");
+});
+
+// Git's maintenance outlives the commit that starts it, and the files it makes and deletes meanwhile
+// fail whatever is reading or copying the repo.
+test("no commit in a test's repo leaves git at work in the background", async () => {
+	const bin = mkdtempSync(join(tmpdir(), "w-"));
+	const trace = join(bin, "trace");
+	// The helpers drop every GIT_ variable, so the trace is turned on past them.
+	writeFileSync(
+		join(bin, "git"),
+		`#!/bin/sh
+export GIT_TRACE="${trace}" PATH="\${PATH#*:}"
+exec git "$@"
+`,
+		{ mode: 0o755 },
+	);
+	// A process of its own, so that the commit of the corpus's template is traced too.
+	const child = withVars(
+		{ PATH: [bin, process.env.PATH].join(delimiter) },
+		() =>
+			startModule(`
+import { scratchRepo } from ${JSON.stringify(moduleUrl("tests/helpers/git-env.mjs"))};
+import { sandbox } from ${JSON.stringify(moduleUrl("tests/helpers/sandbox.mjs"))};
+scratchRepo();
+sandbox().corpus.commit("shaping-specs", { "SKILL.md": "changed" });
+`),
+	);
+	const result = await child.done;
+	assert.equal(result.code, 0, result.stderr);
+	const lines = readFileSync(trace, "utf8").split("\n");
+	const traced = (command) => lines.filter((line) => line.includes(command));
+	assert.equal(traced("built-in: git commit").length, 3);
+	assert.deepEqual(traced("git maintenance run"), []);
 });
 
 test("run calls main in-process and returns what it printed", async () => {

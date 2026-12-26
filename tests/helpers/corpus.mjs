@@ -79,6 +79,8 @@ function makeTemplate() {
 	git(dir, "config", "user.name", "Test");
 	git(dir, "config", "user.email", "test@example.com");
 	git(dir, "config", "commit.gpgsign", "false");
+	// Left on, it would still be changing the template while that is copied.
+	git(dir, "config", "maintenance.auto", "false");
 	commitAll(dir, "corpus");
 	return dir;
 }

@@ -24,9 +24,15 @@ export function scratchRepo() {
 	git("init", "--quiet", "--template=");
 	writeFileSync(join(dir, "own.txt"), "own\n");
 	git("add", "own.txt");
-	const author = ["user.name=Own", "user.email=own@example.com"];
+	const settings = [
+		"user.name=Own",
+		"user.email=own@example.com",
+		"commit.gpgsign=false",
+		// Left on, it would still be changing the repo while `contents` reads it.
+		"maintenance.auto=false",
+	];
 	git(
-		...[...author, "commit.gpgsign=false"].flatMap((pair) => ["-c", pair]),
+		...settings.flatMap((pair) => ["-c", pair]),
 		"commit",
 		"--quiet",
 		"--message",
