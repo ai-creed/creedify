@@ -100,7 +100,7 @@ Run the same command again. It picks up what was not finished.
 ## Does it need the network?
 
 To install or update, yes, also with `--dry-run`: it fetches the latest
-[ai-skills](https://github.com/vuphanse/ai-skills). `remove` works offline.
+[ai-skills](https://github.com/ai-creed/ai-skills). `remove` works offline.
 
 ## Can I delete the clone?
 

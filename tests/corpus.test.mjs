@@ -42,7 +42,7 @@ function fetchFails(ctx) {
 	return failure.message;
 }
 
-const DEFAULT_ADDRESS = "https://github.com/vuphanse/ai-skills.git";
+const DEFAULT_ADDRESS = "https://github.com/ai-creed/ai-skills.git";
 const LEFT_OUT =
 	"git's message is left out because it may hold a password or token. " +
 	"Check the address in CREEDIFY_SKILLS_REPO, if you set it, and the url, " +

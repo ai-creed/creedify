@@ -61,5 +61,5 @@ another **creedify** run is making its changes, nothing is applied.
 ## Environment variables
 
 - `CREEDIFY_SKILLS_REPO` names another git repository to fetch the skills from, in place of
-  [ai-skills](https://github.com/vuphanse/ai-skills). It needs a `skills/` folder.
+  [ai-skills](https://github.com/ai-creed/ai-skills). It needs a `skills/` folder.
 - `CLAUDE_CONFIG_DIR` and `CODEX_HOME` are ignored, with a warning. **creedify** works on `~/.claude` and `~/.codex`.

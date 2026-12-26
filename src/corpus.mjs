@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { attempt, makeOwnFolder, ownFolder } from "./files.mjs";
 import { putInPlace } from "./skills.mjs";
 
-const DEFAULT_REPO = "https://github.com/vuphanse/ai-skills.git";
+const DEFAULT_REPO = "https://github.com/ai-creed/ai-skills.git";
 // Outranks every attributes file, so that a checkout writes the commit's own bytes.
 const AS_COMMITTED = "* -text -ident -filter !working-tree-encoding\n";
 const NO_HOOKS = ["core.hooksPath=/dev/null", "core.fsmonitor=false"].flatMap(
